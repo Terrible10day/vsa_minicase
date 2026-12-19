@@ -113,7 +113,9 @@ Vaxt, ms:
 
 ### 5. Texniki refleksiya və AI bəyanatı
 
-> **[ELGÜN YAZMALIDIR]** İş zamanı qarşılaşdığın əsas çətinlik və onu necə həll etdiyin, 2–3 cümlə.
+**Əsas məhdudiyyət:** Quick Sort ən sürətli alqoritm oldu, amma eyni qiymətli məhsulların reytinq sırasını pozdu (100 000 təsadüfi məhsulda 40 250 yerdə). Ona görə daha yavaş, amma stabil olan Merge Sort seçildi.
+
+**Kodun sadələşdirilməsi:** layihənin ilk versiyası çox fayllı və qarışıq idi. Onu sıfırdan, bir `.cpp` faylında və sadə funksiyalarla yenidən qurduq.
 
 **N > 10⁷ üçün nə dəyişərdim:**
 
@@ -121,4 +123,13 @@ Vaxt, ms:
 2. Bütöv məhsulları deyil, yalnız qiyməti və məhsulun nömrəsini köçürərdim.
 3. Məlumat yaddaşa sığmasa, hissələri ayrıca çeşidləyib faylda birləşdirərdim (xarici Merge Sort).
 
-> **[ELGÜN YOXLAMALIDIR: həqiqətə uyğun saxla]** Bu işdə Claude (Anthropic) istifadə olunub. `magaza.cpp` kodunu, vizual səhifəni və bu hesabatın ilkin mətnini Claude yazıb. `Lablar/` qovluğundakı kodlar semestr işləridir, Claude onları bir yerə yığıb və yuxarıda yazılan kiçik səhvləri düzəldib. Mənim gördüyüm iş: [nəyi istədin, yoxladın, dəyişdin].
+**AI şəffaflıq bəyanatı.** Bu işdə Claude (Anthropic) aşağıdakılar üçün istifadə olunub:
+
+| İş | Claude-dan necə istifadə olunub |
+|---|---|
+| Alqoritmlər | Insertion Sort, Merge Sort və Quick Sort alqoritmlərinin dəqiq öyrənilməsi |
+| Mini-case kodu | `magaza.cpp` Claude ilə yazılıb, tələbləri mən qoymuşam və kodu yoxlamışam |
+| Repo | Reponun və `README.md` faylının hazırlanması |
+| Vizual səhifə | `index.html` faylının yaradılması və vizuallaşdırma |
+| Ölçmələr | Testlərin vaxtının ölçülməsi və qrafikin çıxarılması |
+| Lablar | Öz lab kodlarımın bir yerə yığılması və kiçik səhvlərin düzəldilməsi |
