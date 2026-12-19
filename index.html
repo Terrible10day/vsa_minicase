@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kod necə işləyir</title>
+<style>
+:root{--ink:#1c1f24;--ink2:#5d6470;--line:#d9dde3;--base:#8fb8e8;--act:#f47230;--cmp:#f2b01e;--ok:#12a583;--blue:#1f6fd0}
+*{box-sizing:border-box}
+body{margin:0;height:100vh;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;font:16px/1.45 system-ui,"Segoe UI",sans-serif;color:var(--ink);background:#fff}
+header{background:#1c1f24;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:8px 16px}
+header b{margin-right:14px}
+button,input{font:inherit;font-size:15px;border-radius:6px;border:1px solid #b9c0ca;padding:5px 12px;background:#fff;color:var(--ink)}
+button{cursor:pointer}button:hover{background:#eef3fa}
+header button{background:none;border-color:transparent;color:#cfd5de}header button:hover{background:#343a44}
+header button[aria-pressed=true]{background:#fff;color:#1c1f24}
+:focus-visible{outline:2px solid var(--act);outline-offset:1px}
+#ops{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line);min-height:50px}
+#ops .go{background:var(--blue);border-color:var(--blue);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);min-height:0}
+#left{display:flex;flex-direction:column;min-height:0;min-width:0;padding:10px 16px}
+#strip{min-height:70px}.grp{display:none;flex-wrap:wrap;gap:6px;align-items:center}.grp.on{display:flex}.grp b{font:600 15px Consolas,monospace;margin-right:4px}
+.chip{border:1px solid var(--line);border-radius:6px;padding:3px 9px;font-size:14px;color:var(--ink2)}
+.chip i{font-style:normal;font-weight:700;margin-right:5px}
+.chip.on{background:var(--act);border-color:var(--act);color:#1c1f24;font-weight:600}
+#cv{flex:1;min-height:0;width:100%}
+#msg{font-size:19px;min-height:2.9em}
+#vars{font:15px Consolas,monospace;color:var(--ink2);min-height:1.6em;white-space:pre-wrap}
+aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;min-width:0;background:#f8f9fb}
+#stack{padding:8px 14px;border-bottom:1px solid var(--line);font:14px/1.5 Consolas,monospace;min-height:56px;overflow-wrap:anywhere}
+#stack small{display:block;font:13px system-ui,sans-serif;color:var(--ink2)}#stack b{color:#b3440c}
+#code{overflow:auto;flex:1;position:relative;padding:8px 0;font:15px/1.5 Consolas,"Cascadia Mono",monospace}
+.fn{margin-bottom:14px;min-width:max-content}
+.ln{display:flex;white-space:pre;padding-right:14px}.num{width:34px;flex:none;text-align:center;font-weight:700;color:var(--ink2)}
+.ln.blk{background:#fdeee4}.ln.on{background:var(--act);font-weight:600}.ln.on .num,.ln.blk .num{color:#1c1f24}
+footer{border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 16px}
+footer input[type=range]{padding:0}#pos{flex:1;min-width:120px}#play{background:var(--act);border-color:var(--act);font-weight:600;min-width:104px}
+.n{transition:transform .35s ease,opacity .25s}.n rect,.n circle{fill:var(--base);transition:fill .2s}
+.n text{font-size:17px;text-anchor:middle;fill:var(--ink)}.n .sub{font-size:13px;fill:var(--ink2)}
+.n.act rect,.n.act circle{fill:var(--act)}.n.cmp rect,.n.cmp circle{fill:var(--cmp)}.n.ok rect,.n.ok circle{fill:var(--ok)}
+.n.dim{opacity:.28}.n.box rect{fill:#fff;stroke:#7d8794;stroke-width:1.5}.n.box.act rect{fill:var(--act)}.n.box.cmp rect{fill:var(--cmp)}.n.box.ok rect{fill:var(--ok)}
+.n.box.act .sub,.n.box.cmp .sub,.n.box.ok .sub{fill:var(--ink)}
+.n.lab text{font:600 16px Consolas,monospace;fill:#b3440c}.n.idx text{font-size:13px;fill:var(--ink2)}
+.e{stroke:#7d8794;stroke-width:2;fill:none}.e.on{stroke:var(--act);stroke-width:3.5}
+.key{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:14px;color:var(--ink2)}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+#olc{display:none;overflow:auto;padding:20px 28px}#olc>*{max-width:1100px}#olc h2{margin:0 0 8px}
+table{border-collapse:collapse;margin:14px 0 24px}th,td{border-bottom:1px solid var(--line);padding:6px 18px 6px 4px;text-align:left}td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+body.m main,body.m footer,body.m #ops{display:none}body.m #olc{display:block;grid-row:3}
+@media(max-width:900px){body{height:auto;display:block}main{grid-template-columns:1fr}#cv{height:320px}#code{max-height:420px}}
+@media(prefers-reduced-motion:reduce){.n{transition:none}}
+</style>
+</head>
+<body>
+<header><b>Kod necə işləyir</b><span id="tabs"></span></header>
+<div id="ops"></div>
+<main><div id="left"><div id="strip"></div>
+<svg id="cv" viewBox="0 0 900 480" role="img" aria-label="Alqoritmin addımlarının animasiyası"><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7d8794"/></marker></defs><g id="E"></g><g id="N"></g></svg>
+<div class="key"><span><i style="background:var(--act)"></i>indi işlənir</span><span><i style="background:var(--cmp)"></i>müqayisə olunur</span><span><i style="background:var(--ok)"></i>hazırdır</span></div>
+<div id="msg"></div><div id="vars"></div></div>
+<aside><div id="stack"></div><div id="code" tabindex="0"></div></aside></main>
+<div id="olc"><h2>C++ proqramının ölçdüyü vaxt</h2><p>Hər üfüqi xətt əvvəlkindən 10 dəfə böyük vaxtdır. Hər ölçmə bir dəfə edilib.</p><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 400" font-family="Segoe UI, sans-serif" font-size="14" fill="#5d6470"><rect width="1100" height="400" fill="#fff"/><rect x="75" y="10" width="13" height="13" rx="3" fill="#1f6fd0"/><text x="94" y="22">Insertion</text><rect x="195" y="10" width="13" height="13" rx="3" fill="#f47230"/><text x="214" y="22">Merge</text><rect x="315" y="10" width="13" height="13" rx="3" fill="#12a583"/><text x="334" y="22">Quick</text><text x="75" y="58" font-size="16" font-weight="600" fill="#1c1f24">Təsadüfi giriş</text><line x1="75" x2="375" y1="345.0" y2="345.0" stroke="#e3e6ea"/><text x="67" y="350.0" text-anchor="end">0.01</text><line x1="75" x2="375" y1="306.4" y2="306.4" stroke="#e3e6ea"/><text x="67" y="311.4" text-anchor="end">0.1</text><line x1="75" x2="375" y1="267.9" y2="267.9" stroke="#e3e6ea"/><text x="67" y="272.9" text-anchor="end">1</text><line x1="75" x2="375" y1="229.3" y2="229.3" stroke="#e3e6ea"/><text x="67" y="234.3" text-anchor="end">10</text><line x1="75" x2="375" y1="190.7" y2="190.7" stroke="#e3e6ea"/><text x="67" y="195.7" text-anchor="end">100</text><line x1="75" x2="375" y1="152.1" y2="152.1" stroke="#e3e6ea"/><text x="67" y="157.1" text-anchor="end">1000</text><line x1="75" x2="375" y1="113.6" y2="113.6" stroke="#e3e6ea"/><text x="67" y="118.6" text-anchor="end">10000</text><line x1="75" x2="375" y1="75.0" y2="75.0" stroke="#e3e6ea"/><text x="67" y="80.0" text-anchor="end">100000</text><text x="87.0" y="366" text-anchor="middle">1 000</text><text x="224.5" y="366" text-anchor="middle">10 000</text><text x="362.0" y="366" text-anchor="middle">100 000</text><polyline fill="none" stroke="#1f6fd0" stroke-width="2" points="87.0,252.6 224.5,170.6 362.0,92.4"/><circle cx="87.0" cy="252.6" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><circle cx="224.5" cy="170.6" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><circle cx="362.0" cy="92.4" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><polyline fill="none" stroke="#f47230" stroke-width="2" points="87.0,273.2 224.5,225.9 362.0,190.0"/><circle cx="87.0" cy="273.2" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="224.5" cy="225.9" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="362.0" cy="190.0" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><polyline fill="none" stroke="#12a583" stroke-width="2" points="87.0,307.3 224.5,264.7 362.0,222.6"/><circle cx="87.0" cy="307.3" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><circle cx="224.5" cy="264.7" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><circle cx="362.0" cy="222.6" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><text x="420" y="58" font-size="16" font-weight="600" fill="#1c1f24">Artan giriş</text><line x1="420" x2="720" y1="345.0" y2="345.0" stroke="#e3e6ea"/><line x1="420" x2="720" y1="306.4" y2="306.4" stroke="#e3e6ea"/><line x1="420" x2="720" y1="267.9" y2="267.9" stroke="#e3e6ea"/><line x1="420" x2="720" y1="229.3" y2="229.3" stroke="#e3e6ea"/><line x1="420" x2="720" y1="190.7" y2="190.7" stroke="#e3e6ea"/><line x1="420" x2="720" y1="152.1" y2="152.1" stroke="#e3e6ea"/><line x1="420" x2="720" y1="113.6" y2="113.6" stroke="#e3e6ea"/><line x1="420" x2="720" y1="75.0" y2="75.0" stroke="#e3e6ea"/><text x="432.0" y="366" text-anchor="middle">1 000</text><text x="569.5" y="366" text-anchor="middle">10 000</text><text x="707.0" y="366" text-anchor="middle">100 000</text><polyline fill="none" stroke="#1f6fd0" stroke-width="2" points="432.0,340.1 569.5,302.0 707.0,262.3"/><circle cx="432.0" cy="340.1" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><circle cx="569.5" cy="302.0" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><circle cx="707.0" cy="262.3" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><polyline fill="none" stroke="#f47230" stroke-width="2" points="432.0,274.4 569.5,229.0 707.0,191.1"/><circle cx="432.0" cy="274.4" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="569.5" cy="229.0" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="707.0" cy="191.1" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><polyline fill="none" stroke="#12a583" stroke-width="2" points="432.0,326.4 569.5,287.9 707.0,246.4"/><circle cx="432.0" cy="326.4" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><circle cx="569.5" cy="287.9" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><circle cx="707.0" cy="246.4" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><text x="765" y="58" font-size="16" font-weight="600" fill="#1c1f24">Azalan giriş</text><line x1="765" x2="1065" y1="345.0" y2="345.0" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="306.4" y2="306.4" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="267.9" y2="267.9" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="229.3" y2="229.3" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="190.7" y2="190.7" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="152.1" y2="152.1" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="113.6" y2="113.6" stroke="#e3e6ea"/><line x1="765" x2="1065" y1="75.0" y2="75.0" stroke="#e3e6ea"/><text x="777.0" y="366" text-anchor="middle">1 000</text><text x="914.5" y="366" text-anchor="middle">10 000</text><text x="1052.0" y="366" text-anchor="middle">100 000</text><polyline fill="none" stroke="#1f6fd0" stroke-width="2" points="777.0,241.0 914.5,158.4 1052.0,81.3"/><circle cx="777.0" cy="241.0" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><circle cx="914.5" cy="158.4" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><circle cx="1052.0" cy="81.3" r="4.5" fill="#1f6fd0" stroke="#fff" stroke-width="2"/><polyline fill="none" stroke="#f47230" stroke-width="2" points="777.0,274.4 914.5,238.7 1052.0,189.9"/><circle cx="777.0" cy="274.4" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="914.5" cy="238.7" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><circle cx="1052.0" cy="189.9" r="4.5" fill="#f47230" stroke="#fff" stroke-width="2"/><polyline fill="none" stroke="#12a583" stroke-width="2" points="777.0,322.7 914.5,285.1 1052.0,244.2"/><circle cx="777.0" cy="322.7" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><circle cx="914.5" cy="285.1" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><circle cx="1052.0" cy="244.2" r="4.5" fill="#12a583" stroke="#fff" stroke-width="2"/><text x="550" y="392" text-anchor="middle">Məhsul sayı (N)</text><text x="16" y="210" text-anchor="middle" transform="rotate(-90 16 210)">Vaxt, ms</text></svg><table><tr><th>Giriş</th><th>Alqoritm</th><th class="r">N = 1000, ms</th><th class="r">N = 10000, ms</th><th class="r">N = 100000, ms</th><th class="r">Pozulan sıra, N = 100000</th></tr><tr><td>Təsadüfi</td><td>Insertion</td><td class="r">2.5</td><td class="r">332</td><td class="r">35 363</td><td class="r">0</td></tr><tr><td>Təsadüfi</td><td>Merge</td><td class="r">0.73</td><td class="r">12.2</td><td class="r">104</td><td class="r">0</td></tr><tr><td>Təsadüfi</td><td>Quick</td><td class="r">0.10</td><td class="r">1.2</td><td class="r">14.9</td><td class="r">40250</td></tr><tr><td>Artan</td><td>Insertion</td><td class="r">0.01</td><td class="r">0.13</td><td class="r">1.4</td><td class="r">0</td></tr><tr><td>Artan</td><td>Merge</td><td class="r">0.68</td><td class="r">10.1</td><td class="r">97.7</td><td class="r">0</td></tr><tr><td>Artan</td><td>Quick</td><td class="r">0.03</td><td class="r">0.30</td><td class="r">3.6</td><td class="r">40000</td></tr><tr><td>Azalan</td><td>Insertion</td><td class="r">5.0</td><td class="r">689</td><td class="r">68 732</td><td class="r">0</td></tr><tr><td>Azalan</td><td>Merge</td><td class="r">0.68</td><td class="r">5.7</td><td class="r">105</td><td class="r">0</td></tr><tr><td>Azalan</td><td>Quick</td><td class="r">0.04</td><td class="r">0.36</td><td class="r">4.1</td><td class="r">40001</td></tr></table><h2>Nəzəri mürəkkəblik</h2><table><tr><th>Alqoritm</th><th>Ən yaxşı (Ω)</th><th>Orta (Θ)</th><th>Ən pis (O)</th><th>Əlavə yaddaş</th><th>Stabil</th></tr><tr><td>Insertion Sort</td><td>n</td><td>n²</td><td>n²</td><td>O(1)</td><td>Bəli</td></tr><tr><td>Merge Sort</td><td>n log n</td><td>n log n</td><td>n log n</td><td>O(n)</td><td>Bəli</td></tr><tr><td>Quick Sort</td><td>n log n</td><td>n log n</td><td>n²</td><td>orta O(log n)</td><td>Xeyr</td></tr><tr><td>İkili axtarış (ilkYer)</td><td>log n</td><td>log n</td><td>log n</td><td>O(1)</td><td>–</td></tr></table></div>
+<footer><button id="first">Əvvələ</button><button id="prev">Geri</button><button id="play">Başlat</button><button id="next">İrəli</button><input id="pos" type="range" min="0" value="0" aria-label="Addım"><span id="cnt"></span><label>Sürət <input id="spd" type="range" min="1" max="10" value="4"></label></footer>
+<script>
+const CODE={"main": "int main() {\n    vector<Mehsul> mehsullar = {\n        {\"Oyun sicani\", 50, 4.9, 0},\n        {\"Klaviatura\", 119, 4.8, 1},\n        {\"Mikrofon\", 80, 4.8, 2},\n        {\"Qulaqciq\", 50, 4.7, 3},\n        {\"Yaddas karti\", 25, 4.7, 4},\n        {\"Mousepad\", 13, 4.6, 5},\n        {\"Kolonka\", 80, 4.6, 6},\n        {\"USB kabel\", 9, 4.5, 7},\n        {\"Powerbank\", 50, 4.4, 8},\n        {\"LED lampa\", 25, 4.3, 9},\n        {\"Telefon qabi\", 13, 4.1, 10},\n        {\"Veb-kamera\", 80, 3.9, 11}\n    };\n    int secim = -1;\n\n    while (secim != 0) {\n        menyu();\n        cin >> secim;\n        if (cin.eof()) {\n            break;\n        }\n        if (!cin) {\n            cin.clear();\n            cin.ignore(1000, '\\n');\n            secim = -1;\n            continue;\n        }\n\n        vector<Mehsul> a = mehsullar;\n        int son = (int)a.size() - 1;\n\n        if (secim == 1) {\n            goster(a);\n        } else if (secim == 2) {\n            insertionSort(a);\n            goster(a);\n            cout << \"Reytinq sirasi pozulan yer: \" << pozulanSay(a) << endl;\n        } else if (secim == 3) {\n            mergeSort(a, 0, son);\n            goster(a);\n            cout << \"Reytinq sirasi pozulan yer: \" << pozulanSay(a) << endl;\n        } else if (secim == 4) {\n            quickSort(a, 0, son);\n            goster(a);\n            cout << \"Reytinq sirasi pozulan yer: \" << pozulanSay(a) << endl;\n        } else if (secim == 5) {\n            int enAz, enCox;\n            cout << \"En az ve en cox qiymet: \";\n            cin >> enAz >> enCox;\n            mergeSort(a, 0, son);\n            vector<Mehsul> tapilan = araliqTap(a, enAz, enCox);\n            goster(tapilan);\n        } else if (secim == 6) {\n            mehsulElaveEt(mehsullar);\n        } else if (secim == 7) {\n            testler();\n        } else if (secim == 8) {\n            suretOlc();\n        }\n    }\n    return 0;\n}", "insertionSort": "void insertionSort(vector<Mehsul>& a) {\n    for (int i = 1; i < a.size(); i++) {\n        Mehsul secilen = a[i];\n        int j = i - 1;\n        while (j >= 0 && a[j].qiymet > secilen.qiymet) {\n            a[j + 1] = a[j];\n            j--;\n        }\n        a[j + 1] = secilen;\n    }\n}", "mergeSort": "void mergeSort(vector<Mehsul>& a, int sol, int sag) {\n    if (sol >= sag) {\n        return;\n    }\n    int orta = (sol + sag) / 2;\n    mergeSort(a, sol, orta);\n    mergeSort(a, orta + 1, sag);\n    birlesdir(a, sol, orta, sag);\n}", "birlesdir": "void birlesdir(vector<Mehsul>& a, int sol, int orta, int sag) {\n    vector<Mehsul> yeni;\n    int i = sol;\n    int j = orta + 1;\n    while (i <= orta && j <= sag) {\n        if (a[i].qiymet <= a[j].qiymet) {\n            yeni.push_back(a[i]);\n            i++;\n        } else {\n            yeni.push_back(a[j]);\n            j++;\n        }\n    }\n    while (i <= orta) {\n        yeni.push_back(a[i]);\n        i++;\n    }\n    while (j <= sag) {\n        yeni.push_back(a[j]);\n        j++;\n    }\n    for (int k = 0; k < yeni.size(); k++) {\n        a[sol + k] = yeni[k];\n    }\n}", "quickSort": "void quickSort(vector<Mehsul>& a, int sol, int sag) {\n    if (sol >= sag) {\n        return;\n    }\n    int pivot = a[(sol + sag) / 2].qiymet;\n    int i = sol;\n    int j = sag;\n    while (i <= j) {\n        while (a[i].qiymet < pivot) {\n            i++;\n        }\n        while (a[j].qiymet > pivot) {\n            j--;\n        }\n        if (i <= j) {\n            swap(a[i], a[j]);\n            i++;\n            j--;\n        }\n    }\n    quickSort(a, sol, j);\n    quickSort(a, i, sag);\n}", "araliqTap": "vector<Mehsul> araliqTap(vector<Mehsul>& a, int enAz, int enCox) {\n    vector<Mehsul> netice;\n    int bas = ilkYer(a, enAz);\n    int son = ilkYer(a, enCox + 1);\n    for (int i = bas; i < son; i++) {\n        netice.push_back(a[i]);\n    }\n    return netice;\n}", "ilkYer": "int ilkYer(vector<Mehsul>& a, int qiymet) {\n    int sol = 0;\n    int sag = a.size();\n    while (sol < sag) {\n        int orta = (sol + sag) / 2;\n        if (a[orta].qiymet < qiymet) {\n            sol = orta + 1;\n        } else {\n            sag = orta;\n        }\n    }\n    return sol;\n}"};
+const BL={
+main:[['Məhsulları yüklə','vector<Mehsul> mehsullar'],['Menyu və seçim','while (secim != 0)'],['Nüsxə götür','vector<Mehsul> a = mehsullar'],['Göstər','if (secim == 1)'],['Çeşidlə və göstər','else if (secim == 2)'],['Qiymət aralığı','else if (secim == 5)'],['Digər seçimlər','else if (secim == 6)'],['Proqram bitir','return 0']],
+insertionSort:[['Növbəti elementi götür','for (int i'],['Böyükləri sağa sürüşdür','while (j >= 0'],['Boş yerə qoy','a[j + 1] = secilen']],
+mergeSort:[['Dayanma şərti','if (sol >= sag)'],['Ortanı tap','int orta'],['Sol yarını çeşidlə','mergeSort(a, sol, orta)'],['Sağ yarını çeşidlə','mergeSort(a, orta + 1'],['Birləşdirməyə keç','birlesdir(a']],
+birlesdir:[['Kiçik olanı götür','vector<Mehsul> yeni'],['Qalanları götür','while (i <= orta) {'],['Massivə geri yaz','for (int k']],
+quickSort:[['Dayanma şərti','if (sol >= sag)'],['Pivot seç','int pivot'],['Soldan böyüyü tap','while (a[i].qiymet < pivot)'],['Sağdan kiçiyi tap','while (a[j].qiymet > pivot)'],['Yerlərini dəyiş','if (i <= j)'],['Sol hissə','quickSort(a, sol, j)'],['Sağ hissə','quickSort(a, i, sag)']],
+araliqTap:[['Aralığın əvvəlini tap','int bas'],['Aralığın sonunu tap','int son'],['Aradakıları götür','for (int i = bas'],['Nəticəni qaytar','return netice']],
+ilkYer:[['Bütün siyahıdan başla','int sol = 0'],['Ortadakına bax, yarısını at','while (sol < sag)'],['Yeri qaytar','return sol']]};
+const $=i=>document.getElementById(i),NS='http://www.w3.org/2000/svg';
+function line(fn,q,k=0){const L=CODE[fn].split('\n');for(let i=0;i<L.length;i++)if(L[i].includes(q)&&k--===0)return i;throw Error('Sətir yoxdur: '+fn+' / '+q)}
+
+let T=[],stack=[],V=()=>({n:[],e:[]});
+const S=(fn,q,m,vars={},k=0)=>T.push({fn,l:line(fn,q,k),m,vars,view:V(),st:stack.slice()});
+const call=(s,f)=>{stack.push(s);const r=f();stack.pop();return r};
+
+const mk=a=>a.map((v,i)=>{const same=a.filter(x=>x===v).length>1;return{id:i,v,l:same?'abcdefghijkl'[a.slice(0,i).filter(x=>x===v).length]:''}});
+function bars(o){const n=[],N=o.top.length,w=Math.min(78,850/Math.max(N,1)),x0=(900-w*N)/2,X=i=>x0+i*w+4;
+  const bar=(it,i,y,c,p='')=>{const h=16+125*it.v/o.max;n.push({t:'bar',id:p+'b'+it.id,x:X(i),y:y-h,w:w-8,h,s:it.v+it.l,c})};
+  for(let i=0;i<N;i++)n.push({t:'idx',id:'x'+i,x:X(i)+(w-8)/2,y:232,s:i});
+  o.top.forEach((it,i)=>it&&bar(it,i,215,(o.c&&o.c[it.id])||(o.r&&(i<o.r[0]||i>o.r[1])?'dim':'')));
+  (o.low||[]).forEach(([it,i,c,p])=>bar(it,i,455,c||'act',p));
+  const g={};for(const k in o.p||{})if(o.p[k]>=0)(g[o.p[k]]??=[]).push(k);
+  for(const i in g)n.push({t:'lab',id:'p'+g[i].join(),x:X(+i)+(w-8)/2,y:256,s:g[i].join(', ')});
+  return{n,e:[]}}
+
+const vals=a=>a.map(x=>x.v+x.l).join(', ');
+const bad=a=>a.some((x,i)=>i&&a[i-1].v===x.v&&a[i-1].id>x.id);
+const allOk=A=>Object.fromEntries(A.map(x=>[x.id,'ok']));
+const endMsg=a=>'Hazırdır: '+vals(a)+'. '+(a.some(x=>x.l)?(bad(a)?'Eyni qiymətlərin əvvəlki sırası pozuldu: stabil deyil.':'Eyni qiymətlərin əvvəlki sırası qaldı.'):'');
+function tIns(a){const A=mk(a),max=Math.max(...a,1);let held=null,at=0,c={},p={};V=()=>bars({top:A,max,c,p,low:held?[[held,at]]:[]});
+  return call('insertionSort(a)',()=>{for(let i=1;i<A.length;i++){c={};p={i};S('insertionSort','for (int i',`i = ${i}. Soldakı hissə artıq sıralıdır.`,{i});
+    held=A[i];A[i]=null;at=i;let j=i-1;p={i,j};S('insertionSort','Mehsul secilen',`${held.v+held.l} götürüldü. Onun üçün yer axtarılır.`,{i,j,secilen:held.v});
+    while(true){if(j<0){c={};p={i};S('insertionSort','while (j >= 0','j = -1: solda element qalmadı.',{i,j,secilen:held.v});break}
+      c={[A[j].id]:'cmp'};p={i,j};const b=A[j].v>held.v;S('insertionSort','while (j >= 0',b?`${A[j].v} > ${held.v}: böyükdür, sürüşməlidir.`:`${A[j].v} > ${held.v} doğru deyil: dayanırıq.`,{i,j,secilen:held.v});if(!b)break;
+      A[j+1]=A[j];A[j]=null;at=j;S('insertionSort','a[j + 1] = a[j]',`${A[j+1].v+A[j+1].l} bir xana sağa sürüşdü.`,{i,j,secilen:held.v});j--}
+    A[j+1]=held;c={[held.id]:'act'};held=null;p={};S('insertionSort','a[j + 1] = secilen',`${A[j+1].v+A[j+1].l} boş yerə qoyuldu (xana ${j+1}).`,{i,j})}
+    c=allOk(A);p={};S('insertionSort','void insertionSort',endMsg(A));return A})}
+function tMerge(a){const A=mk(a),max=Math.max(...a,1);let c={},p={},r=[0,A.length-1],low=[];V=()=>bars({top:A,max,c,p,r,low});
+  const ms=(sol,sag)=>call(`mergeSort(a, ${sol}, ${sag})`,()=>{r=[sol,sag];c={};p={};
+    if(sol>=sag){S('mergeSort','if (sol >= sag)','Bir element qalıb. O, artıq sıralıdır, geri qayıdırıq.',{sol,sag});return}
+    const orta=sol+sag>>1,v={sol,orta,sag};p={orta};S('mergeSort','int orta',`${sol}–${sag} hissəsi ortadan bölünür: orta = ${orta}.`,v);p={};
+    S('mergeSort','mergeSort(a, sol, orta)',`Əvvəl sol yarı (${sol}–${orta}) çeşidlənir.`,v);ms(sol,orta);
+    r=[sol,sag];c={};p={};S('mergeSort','mergeSort(a, orta + 1',`Sol yarı hazırdır. İndi sağ yarı (${orta+1}–${sag}) çeşidlənir.`,v);ms(orta+1,sag);
+    r=[sol,sag];c={};p={};S('mergeSort','birlesdir(a','İki sıralı yarı birləşdirilir.',v);
+    call(`birlesdir(a, ${sol}, ${orta}, ${sag})`,()=>{let i=sol,j=orta+1;const take=k=>{low.push([A[k],sol+low.length]);A[k]=null};
+      while(i<=orta&&j<=sag){c={[A[i].id]:'cmp',[A[j].id]:'cmp'};p={i,j};const x=A[i].v,y=A[j].v,L=x<=y;S('birlesdir','if (a[i].qiymet <=',`${x} <= ${y} ${L?'doğrudur: soldakı götürülür.':'doğru deyil: sağdakı götürülür.'}`,{i,j});
+        take(L?i:j);S('birlesdir',L?'yeni.push_back(a[i])':'yeni.push_back(a[j])',`${L?x:y} yeni siyahıya keçdi.`,{i,j});L?i++:j++}
+      c={};while(i<=orta){p={i};take(i);S('birlesdir','yeni.push_back(a[i])','Sağ yarı bitdi, soldan qalan götürülür.',{i,j},1);i++}
+      while(j<=sag){p={j};take(j);S('birlesdir','yeni.push_back(a[j])','Sol yarı bitdi, sağdan qalan götürülür.',{i,j},1);j++}
+      low.forEach(([it],k)=>{A[sol+k]=it;c[it.id]='ok'});low=[];p={};S('birlesdir','a[sol + k] = yeni[k]',`Yeni siyahı massivə yazıldı: ${vals(A.slice(sol,sag+1))}.`)})});
+  ms(0,A.length-1);r=null;c=allOk(A);p={};S('mergeSort','void mergeSort',endMsg(A));return A}
+function tQuick(a){const A=mk(a),max=Math.max(...a,1);let c={},p={},r=[0,A.length-1];V=()=>bars({top:A,max,c,p,r});
+  const qs=(sol,sag)=>call(`quickSort(a, ${sol}, ${sag})`,()=>{r=[sol,sag];c={};p={};
+    if(sol>=sag){S('quickSort','if (sol >= sag)','Bu hissədə çeşidləməyə element qalmayıb, geri qayıdırıq.',{sol,sag});return}
+    const P=A[sol+sag>>1],pivot=P.v;let i=sol,j=sag;c={[P.id]:'cmp'};S('quickSort','int pivot',`Ortadakı element pivotdur: ${pivot}.`,{sol,sag,pivot});
+    const v=()=>({i,j,pivot}),col=()=>{c={[P.id]:'cmp'};p={i,j};if(A[i])c[A[i].id]='act';if(A[j])c[A[j].id]='act'};
+    while(i<=j){while(A[i].v<pivot){col();S('quickSort','while (a[i].qiymet',`${A[i].v} < ${pivot}: düzgün tərəfdədir, i sağa gedir.`,v());i++}
+      col();S('quickSort','while (a[i].qiymet',`${A[i].v} < ${pivot} doğru deyil: i dayandı.`,v());
+      while(A[j].v>pivot){col();S('quickSort','while (a[j].qiymet',`${A[j].v} > ${pivot}: düzgün tərəfdədir, j sola gedir.`,v());j--}
+      col();S('quickSort','while (a[j].qiymet',`${A[j].v} > ${pivot} doğru deyil: j dayandı.`,v());
+      if(i<=j){const x=A[i],y=A[j];A[i]=y;A[j]=x;S('quickSort','swap(a[i], a[j])',i===j?'i və j eyni yerdədir, dəyişən bir şey yoxdur.':`${x.v+x.l} və ${y.v+y.l} yerlərini dəyişdi.`,v());i++;j--}}
+    c={};p={};S('quickSort','quickSort(a, sol, j)',`Bölgü bitdi. İndi sol hissə: ${sol}-dan ${j}-ə qədər.`,{i,j,pivot});qs(sol,j);
+    r=[sol,sag];c={};p={};S('quickSort','quickSort(a, i, sag)',`İndi sağ hissə: ${i}-dan ${sag}-ə qədər.`,{i,j,pivot});qs(i,sag)});
+  qs(0,A.length-1);r=null;c=allOk(A);p={};S('quickSort','void quickSort',endMsg(A));return A}
+function tFind(a,lo,hi){const A=mk(a.slice().sort((x,y)=>x-y)),max=Math.max(...a,1);let c={},p={},r=null,low=[];V=()=>bars({top:A,max,c,p,r,low});
+  const iy=q=>call(`ilkYer(a, ${q})`,()=>{let sol=0,sag=A.length;r=null;c={};p={sol};S('ilkYer','int sol = 0',`Qiyməti ${q} və ya daha böyük olan ilk məhsul axtarılır.`,{sol,sag});
+    while(sol<sag){const orta=sol+sag>>1,b=A[orta].v<q;r=[sol,sag-1];c={[A[orta].id]:'cmp'};p={orta};S('ilkYer','if (a[orta]',`${A[orta].v} < ${q} ${b?'doğrudur: sol yarı atılır.':'doğru deyil: sağ yarı atılır.'}`,{sol,orta,sag});
+      if(b)sol=orta+1;else sag=orta;r=[sol,sag-1];c={};p={};S('ilkYer',b?'sol = orta + 1':'sag = orta',sol<sag?`Qalan hissə: ${sol}–${sag-1}.`:'Axtarış bitdi.',{sol,sag})}
+    r=null;S('ilkYer','return sol',`Cavab: xana ${sol}.`,{sol});return sol});
+  return call(`araliqTap(a, ${lo}, ${hi})`,()=>{S('araliqTap','int bas',`${lo}–${hi} AZN aralığının əvvəli axtarılır.`);const bas=iy(lo);c={};p={};
+    S('araliqTap','int son',`bas = ${bas}. İndi aralığın sonu: ${hi+1} və ya böyük olan ilk yer.`,{bas});const son=iy(hi+1),out=[];
+    for(let i=bas;i<son;i++){c[A[i].id]='ok';p={i};out.push(A[i].v);low.push([A[i],i,'ok','n']);S('araliqTap','netice.push_back',`${A[i].v+A[i].l} aralığa düşür, nəticəyə əlavə olunur.`,{bas,son,i})}
+    p={};S('araliqTap','return netice',out.length?`${out.length} məhsul tapıldı.`:'Bu aralıqda məhsul yoxdur.',{bas,son});return out})}
+
+const PR=[50,119,80,50,25,13,80,9,50,25,13,80];
+function tProg(){let a=mk(PR),act='main',cnt={},c={},r=null,e='';const F={main:[450,30],goster:[130,120],mergeSort:[450,120],birlesdir:[450,200],araliqTap:[770,120],ilkYer:[770,200]};
+  const K=[['main','goster'],['main','mergeSort'],['mergeSort','birlesdir'],['main','araliqTap'],['araliqTap','ilkYer']],by=(x,y)=>x.v-y.v||x.id-y.id;
+  V=()=>{const b=bars({top:a,max:119,c,r});b.n.forEach(n=>n.y+=240);const n=b.n.concat(Object.entries(F).map(([k,[x,y]])=>({t:'box',id:'f'+k,x:x-70,y:y-21,w:140,h:42,s:k+'()',sub:cnt[k]?cnt[k]+' dəfə':'',c:k===act?'act':''})));
+    return{n,e:K.map(([p,q])=>({x1:F[p][0]+(F[q][0]-F[p][0])*.15,y1:F[p][1]+21,x2:F[q][0],y2:F[q][1]-21,on:e===p+q}))}};
+  const hit=(p,k)=>{act=k;e=p+k;cnt[k]=(cnt[k]||0)+1},home=()=>{act='main';e='';c={};r=null};
+  call('main()',()=>{S('main','vector<Mehsul> mehsullar','Proqram main() ilə başlayır. 12 məhsul yüklənir, reytinqi yüksək olan əvvəldədir.');
+    const menu=(k,m)=>{home();S('main','menyu();','Menyu ekrana çıxır.');S('main','cin >> secim;',m,{secim:k});a=mk(PR);S('main','vector<Mehsul> a = mehsullar','Siyahının nüsxəsi götürülür, əsas siyahı dəyişmir.',{secim:k})};
+    const show=k=>{hit('main','goster');call('goster(a)',()=>S('main','goster(a);','goster() siyahını ekrana yazır.',{},k));home()};
+    const ms=(sol,sag,p)=>{hit(p,'mergeSort');call(`mergeSort(a, ${sol}, ${sag})`,()=>{r=[sol,sag];if(sol>=sag)return;const o=sol+sag>>1;S('mergeSort','int orta',`${sol}–${sag} hissəsi iki yerə bölünür.`,{sol,orta:o,sag});ms(sol,o,'');ms(o+1,sag,'');hit('mergeSort','birlesdir');r=[sol,sag];
+      call(`birlesdir(a, ${sol}, ${o}, ${sag})`,()=>{const z=a.slice(sol,sag+1).sort(by);z.forEach((x,k)=>a[sol+k]=x);S('birlesdir','a[sol + k] = yeni[k]',`${sol}–${sag} hissəsi birləşdi: ${vals(z)}.`,{sol,sag})})})};
+    menu(1,'İstifadəçi 1 yazır: məhsulları göstər.');show(0);
+    menu(3,'İstifadəçi 3 yazır: Merge Sort.');S('main','mergeSort(a, 0, son)','main() mergeSort() funksiyasını çağırır.');ms(0,11,'main');home();c=allOk(a);show(2);
+    menu(5,'İstifadəçi 5 yazır: qiymət aralığı. 20 və 60 daxil edir.');hit('main','mergeSort');a=a.slice().sort(by);S('main','mergeSort(a, 0, son)','İkili axtarış üçün siyahı əvvəlcə çeşidlənir.',{},1);
+    hit('main','araliqTap');call('araliqTap(a, 20, 60)',()=>{S('araliqTap','int bas','araliqTap() işə düşür.');const f=q=>a.filter(x=>x.v<q).length,b=f(20),s=f(61);
+      for(const[q,z]of[[20,b],[61,s]]){hit('araliqTap','ilkYer');call(`ilkYer(a, ${q})`,()=>S('ilkYer','return sol',`${q} və ya böyük olan ilk yer: xana ${z}.`,{sol:z}))}
+      act='araliqTap';e='';a.forEach((x,i)=>{if(i>=b&&i<s)c[x.id]='ok'});S('araliqTap','return netice',`${s-b} məhsul tapıldı.`,{bas:b,son:s})});
+    hit('main','goster');call('goster(tapilan)',()=>S('main','goster(tapilan)','Tapılan məhsullar ekrana yazılır.'));
+    home();S('main','cin >> secim;','İstifadəçi 0 yazır: çıxış.',{secim:0});S('main','return 0','Dövr bitir, proqram bağlanır.')})}
+
+const els=new Map();
+function el(t,p,a={}){const x=document.createElementNS(NS,t);for(const k in a)x.setAttribute(k,a[k]);p.append(x);return x}
+function paint(v){const seen=new Set;$('E').replaceChildren();for(const e of v.e)el('line',$('E'),{x1:e.x1,y1:e.y1,x2:e.x2,y2:e.y2,class:'e'+(e.on?' on':''),'marker-end':'url(#ar)'});
+  for(const n of v.n){seen.add(n.id);let g=els.get(n.id);if(!g){g=el('g',$('N'));if(n.t==='bar'||n.t==='box')el('rect',g,{rx:n.t==='bar'?3:6});if(n.t==='circ')el('circle',g,{r:24});el('text',g);el('text',g,{class:'sub'});els.set(n.id,g)}
+    g.setAttribute('class',`n ${n.t} ${n.c||''}`);g.style.transform=`translate(${n.x}px,${n.y}px)`;const r=g.querySelector('rect'),[a,b]=g.querySelectorAll('text');if(r){r.setAttribute('width',n.w);r.setAttribute('height',n.h)}
+    a.textContent=n.s;b.textContent=n.sub||'';if(n.t==='bar'){a.setAttribute('x',n.w/2);a.setAttribute('y',-6)}if(n.t==='box'){a.setAttribute('x',n.w/2);a.setAttribute('y',n.sub?n.h/2-1:n.h/2+6);b.setAttribute('x',n.w/2);b.setAttribute('y',n.h/2+15)}if(n.t==='circ')a.setAttribute('y',6)}
+  for(const[k,g]of els)if(!seen.has(k)){g.remove();els.delete(k)}}
+let shown='',maps={};
+function showCode(fns){const key=fns.join();if(key===shown)return;shown=key;maps={};$('strip').replaceChildren();$('code').replaceChildren();$('code').scrollTop=0;
+  for(const fn of fns){const L=CODE[fn].split('\n'),d=document.createElement('div'),gr=document.createElement('div'),gb=document.createElement('b');let no=0;d.className='fn';gr.className='grp';gr.dataset.f=fn;gb.textContent=fn+'()';gr.append(gb);$('strip').append(gr);
+    const bl=BL[fn].map(([t,q])=>{no++;const s=document.createElement('span'),i=document.createElement('i');s.className='chip';i.textContent=no;s.append(i,t);gr.append(s);return{l:line(fn,q),no,s}});
+    maps[fn]=L.map((t,i)=>{const b=bl.filter(x=>x.l<=i).at(-1),r=document.createElement('div'),m=document.createElement('span');r.className='ln';m.className='num';m.textContent=b&&b.l===i?b.no:'';r.append(m,t||' ');d.append(r);return{r,b:i===L.length-1?null:b}});$('code').append(d)}}
+let cur=0,timer=null;
+function render(i){cur=i;const s=T[i];paint(s.view);$('msg').textContent=s.m;$('vars').textContent=Object.entries(s.vars).map(([k,v])=>`${k} = ${v}`).join('    ');
+  $('stack').innerHTML='<small>Çağırış sırası</small>';const st=s.st.slice(-4);if(s.st.length>4)$('stack').append('… → ');st.forEach((x,k)=>{if(k)$('stack').append(' → ');const b=document.createElement(k===st.length-1?'b':'span');b.textContent=x;$('stack').append(b)});
+  document.querySelectorAll('.ln.on,.ln.blk,.chip.on').forEach(x=>x.classList.remove('on','blk'));document.querySelectorAll('.grp').forEach(x=>x.classList.toggle('on',x.dataset.f===s.fn));const M=maps[s.fn],h=M[s.l];if(h.b){h.b.s.classList.add('on');M.forEach(x=>x.b===h.b&&x.r.classList.add('blk'))}h.r.classList.add('on');
+  const c=$('code'),y=h.r.offsetTop;if(y<c.scrollTop+20||y>c.scrollTop+c.clientHeight-50)c.scrollTop=y-c.clientHeight/3;$('pos').value=i;$('cnt').textContent=`${i+1} / ${T.length}`}
+const stop=()=>{clearTimeout(timer);timer=null;$('play').textContent='Başlat'},later=()=>timer=setTimeout(tick,2600/$('spd').value);
+function tick(){if(cur>=T.length-1)return stop();render(cur+1);later()}
+function play(){if(timer)return stop();if(cur>=T.length-1)render(0);$('play').textContent='Dayandır';later()}
+const go=k=>{stop();render(Math.max(0,Math.min(T.length-1,k)))};
+$('play').onclick=play;$('next').onclick=()=>go(cur+1);$('prev').onclick=()=>go(cur-1);$('first').onclick=()=>go(0);$('pos').oninput=()=>go(+$('pos').value);
+onkeydown=e=>{const t=e.target.tagName;if(t==='INPUT'||document.body.classList.contains('m'))return;if(e.key===' '&&t!=='BUTTON'){e.preventDefault();play()}if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)};
+function run(fns,f,auto){stop();T=[];stack=[];const r=f();showCode(fns);$('pos').max=T.length-1;render(0);if(auto)play();return r}
+
+let arr=[50,13,90,25,50,12,80,25];
+const btn=(t,f,c='')=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;b.className=c;$('ops').append(b);return b},inp=(v,w,l)=>{const i=document.createElement('input');i.value=v;i.style.width=w+'px';i.setAttribute('aria-label',l);i.title=l;$('ops').append(i);return i},say=t=>{stop();$('msg').textContent=t};
+function arrOps(start){const i=inp(arr.join(', '),270,'Qiymətlər');const set=()=>{const a=i.value.split(/[\s,;]+/).filter(Boolean).map(Number);if(a.length<1||a.length>12||a.some(x=>!Number.isInteger(x)||x<1||x>999))return say('1–12 ədəd yazın, hər biri 1 ilə 999 arasında tam ədəd olsun.');arr=a;start()};btn('Qur',set,'go');
+  btn('Təsadüfi',()=>{i.value=Array.from({length:8},()=>5+Math.floor(Math.random()*19)*5).join(', ');set()});btn('Artan',()=>{i.value=arr.slice().sort((a,b)=>a-b).join(', ');set()});btn('Azalan',()=>{i.value=arr.slice().sort((a,b)=>b-a).join(', ');set()})}
+const sortMode=(fns,f)=>()=>{const s=()=>run(fns,()=>f(arr));arrOps(s);s()};
+const num=i=>{const v=Number(i.value);return i.value.trim()&&Number.isInteger(v)&&Math.abs(v)<1000?v:null};
+const PF=['main','mergeSort','birlesdir','araliqTap','ilkYer'];
+const M={
+ prog:['Bütün proqram',()=>{const t=document.createElement('span');t.textContent='magaza.cpp: istifadəçi 1, 3, 5 və 0 seçir';$('ops').append(t);run(PF,tProg)}],
+ ins:['Insertion Sort',sortMode(['insertionSort'],tIns)],mrg:['Merge Sort',sortMode(['mergeSort','birlesdir'],tMerge)],qck:['Quick Sort',sortMode(['quickSort'],tQuick)],
+ fnd:['Qiymət axtarışı',()=>{let a,b;const s=()=>{const x=a?num(a):20,y=b?num(b):60;if(x===null||y===null||x>y)return say('İki tam ədəd yazın, birinci ikincidən böyük olmasın.');run(['araliqTap','ilkYer'],()=>tFind(arr,x,y))};arrOps(s);a=inp(20,64,'Ən az qiymət');b=inp(60,64,'Ən çox qiymət');btn('Aralığı axtar',s,'go');s()}],
+ olc:['Ölçmələr',()=>{}]};
+function openTab(k){stop();els.forEach(g=>g.remove());els.clear();$('ops').replaceChildren();document.body.classList.toggle('m',k==='olc');[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));M[k][1]()}
+for(const k in M){const b=document.createElement('button');b.textContent=M[k][0];b.dataset.k=k;b.onclick=()=>openTab(k);$('tabs').append(b)}
+openTab('prog');
+</script>
+</body>
+</html>
